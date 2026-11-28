@@ -28,7 +28,7 @@ extension.neon          registers the rules, optional rules via parameters + con
 tests/
   Suite/Rule/           RuleTestCase test per rule (<Rule>Test.php)
   Suite/                ExtensionConfig*Test: which rules extension.neon registers (default and with optional rules on)
-  Support/Config/       neon files used by the ExtensionConfig tests
+  Support/Config/       optional-rules-enabled.neon, used by ExtensionConfigEnabledTest
   Support/Fixture/      code analysed by the rule tests, excluded from `composer phpstan`
     src/                fixtures that must live under a /src/ path (app.noArrayShape, app.helperStaticMethod)
 ```
@@ -37,7 +37,7 @@ tests/
 
 | Identifier | Class | Enabled |
 |---|---|---|
-| `app.noArrayShape` | `NoArrayShapeRule` | always |
+| `app.noArrayShape` | `NoArrayShapeRule` | optional: `danilovlRules.noArrayShape` |
 | `app.nestedArrayFunction` | `NoNestedArrayFunctionRule` | always |
 | `app.callInCondition` | `NoCallWithArgumentsInConditionRule` | always |
 | `app.computedArrayKey` | `NoComputedArrayKeyRule` | always |

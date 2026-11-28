@@ -8,7 +8,7 @@
 ## About ##
 
 Custom PHPStan rules shared by `danilovl/*` packages. They enforce code style that php-cs-fixer and PHPStan do not check:
-no array shapes in `src`, no call chains or `sprintf()` as arguments, no calls with arguments in conditions, typed constants, test method order and others.
+no call chains or `sprintf()` as arguments, no calls with arguments in conditions, typed constants, test method order and others.
 
 ### Requirements
 
@@ -34,7 +34,6 @@ includes:
 
 | Identifier | Rule | Wrong | Right |
 |---|---|---|---|
-| `app.noArrayShape` | no `array{...}` in phpdoc of files under `/src/` | `@return array{id: int}` | return a DTO |
 | `app.nestedArrayFunction` | no `array_*()` as an argument of another function | `array_values(array_unique($ids))` | `$unique = array_unique($ids); array_values($unique)` |
 | `app.callInCondition` | no method call with arguments in `if`/`elseif`/`while`/`do`/ternary/`foreach`/`match`/`switch` | `if ($this->find($id) !== null)` | `$entity = $this->find($id); if ($entity !== null)` |
 | `app.computedArrayKey` | only a variable, constant or literal inside `[...]` | `$colors[count($a) % 3]` | `$index = count($a) % 3; $colors[$index]` |
@@ -56,17 +55,22 @@ These rules are off by default and are enabled in `phpstan.neon`.
 
 | Identifier | Parameter | Rule | Wrong | Right |
 |---|---|---|---|---|
+| `app.noArrayShape` | `danilovlRules.noArrayShape` | no `array{...}` in phpdoc of files under `/src/` | `@return array{id: int}` | return a DTO |
 | `app.readonlyClass` | `danilovlRules.readonlyClass` | a class without a parent whose properties are all `readonly` is declared `readonly class` | `final class Foo { public function __construct(private readonly Bar $bar) {} }` | `final readonly class Foo { public function __construct(private Bar $bar) {} }` |
 
 ```neon
 parameters:
     danilovlRules:
         readonlyClass: true
+        noArrayShape: true
 ```
 
 `app.readonlyClass` is optional because a `readonly class` can only be extended by another `readonly class`:
 in a library it breaks user classes that extend a public class and add a mutable property.
 Enable it in projects whose classes are not extension points, or ignore the extension points by path.
+
+`app.noArrayShape` is optional because replacing an `array{...}` return type with a DTO changes the public API of a library.
+Enable it in applications, or in a library for a new major version.
 
 Built-in functions with arguments (`is_string($x)`, `count($x)`) are allowed in conditions; attribute arguments are not checked by `app.newArgument`.
 

@@ -1,5 +1,4 @@
 rules:
-    - Danilovl\PHPStanRules\Rule\NoArrayShapeRule
     - Danilovl\PHPStanRules\Rule\NoCallChainArgumentRule
     - Danilovl\PHPStanRules\Rule\NoCallWithArgumentsInConditionRule
     - Danilovl\PHPStanRules\Rule\NoComputedArrayKeyRule
@@ -19,16 +18,23 @@ parameters:
     danilovlRules:
         # optional: "readonly class" forces every subclass to be readonly too, so it is off by default
         readonlyClass: false
+        # optional: replacing array{...} with a DTO changes the public return types of a library
+        noArrayShape: false
 
 parametersSchema:
     danilovlRules: structure([
-        readonlyClass: bool()
+        readonlyClass: bool(),
+        noArrayShape: bool()
     ])
 
 conditionalTags:
     Danilovl\PHPStanRules\Rule\ReadonlyClassRule:
         phpstan.rules.rule: %danilovlRules.readonlyClass%
+    Danilovl\PHPStanRules\Rule\NoArrayShapeRule:
+        phpstan.rules.rule: %danilovlRules.noArrayShape%
 
 services:
     -
         class: Danilovl\PHPStanRules\Rule\ReadonlyClassRule
+    -
+        class: Danilovl\PHPStanRules\Rule\NoArrayShapeRule

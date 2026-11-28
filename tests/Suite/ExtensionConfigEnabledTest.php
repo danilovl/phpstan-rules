@@ -2,12 +2,15 @@
 
 namespace Danilovl\PHPStanRules\Tests\Suite;
 
-use Danilovl\PHPStanRules\Rule\ReadonlyClassRule;
+use Danilovl\PHPStanRules\Rule\{
+    NoArrayShapeRule,
+    ReadonlyClassRule
+};
 use PHPStan\Testing\PHPStanTestCase;
 
 final class ExtensionConfigEnabledTest extends PHPStanTestCase
 {
-    public function testReadonlyClassEnabledByParam(): void
+    public function testOptionalRulesEnabledByParams(): void
     {
         $container = self::getContainer();
         $rules = $container->getServicesByTag('phpstan.rules.rule');
@@ -18,13 +21,14 @@ final class ExtensionConfigEnabledTest extends PHPStanTestCase
         }
 
         $this->assertContains(ReadonlyClassRule::class, $ruleClasses);
+        $this->assertContains(NoArrayShapeRule::class, $ruleClasses);
     }
 
     public static function getAdditionalConfigFiles(): array
     {
         return [
             __DIR__ . '/../../extension.neon',
-            __DIR__ . '/../Support/Config/readonly-class-enabled.neon'
+            __DIR__ . '/../Support/Config/optional-rules-enabled.neon'
         ];
     }
 }

@@ -1,0 +1,4 @@
+parameters:
+    danilovlRules:
+        readonlyClass: true
+        noArrayShape: true

@@ -1,0 +1,43 @@
+{
+    "name": "danilovl/phpstan-rules",
+    "type": "phpstan-extension",
+    "description": "Custom PHPStan rules shared by danilovl packages: no array shapes, no call chains as arguments, test method order and others",
+    "keywords": ["php","phpstan","phpstan-rules","static analysis","code style"],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Vladimir Danilov"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Danilovl\\PHPStanRules\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Danilovl\\PHPStanRules\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "php": "^8.5",
+        "phpstan/phpstan": "^2.1.33"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.5.6",
+        "friendsofphp/php-cs-fixer": "^3.92.5"
+    },
+    "extra": {
+        "phpstan": {
+            "includes": [
+                "extension.neon"
+            ]
+        }
+    },
+    "scripts": {
+        "tests": "vendor/bin/phpunit tests/Suite",
+        "phpstan": "phpstan analyse -c phpstan.neon src tests --no-progress",
+        "cs-fixer": "vendor/bin/php-cs-fixer fix --allow-risky=yes",
+        "cs-fixer-check": "vendor/bin/php-cs-fixer fix --dry-run --allow-risky=yes"
+    }
+}

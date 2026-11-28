@@ -1,0 +1,11 @@
+includes:
+    # the package checks itself with its own rules
+    - extension.neon
+
+parameters:
+ level: 9
+ paths:
+    - src
+    - tests
+ excludePaths:
+    - tests/Support/Fixture

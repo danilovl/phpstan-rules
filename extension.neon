@@ -1,0 +1,17 @@
+rules:
+    - Danilovl\PHPStanRules\Rule\NoArrayShapeRule
+    - Danilovl\PHPStanRules\Rule\NoCallChainArgumentRule
+    - Danilovl\PHPStanRules\Rule\NoCallWithArgumentsInConditionRule
+    - Danilovl\PHPStanRules\Rule\NoComputedArrayKeyRule
+    - Danilovl\PHPStanRules\Rule\NoMultiArgumentNewArgumentRule
+    - Danilovl\PHPStanRules\Rule\NoNestedArrayFunctionRule
+    - Danilovl\PHPStanRules\Rule\NoSprintfArgumentRule
+    - Danilovl\PHPStanRules\Rule\SingleParameterConstructorRule
+    - Danilovl\PHPStanRules\Rule\TestCaseMethodOrderRule
+    - Danilovl\PHPStanRules\Rule\TestMethodNameLengthRule
+    - Danilovl\PHPStanRules\Rule\ReadonlyClassRule
+    - Danilovl\PHPStanRules\Rule\DataProviderReturnTypeRule
+    - Danilovl\PHPStanRules\Rule\ConditionalExpectExceptionRule
+    - Danilovl\PHPStanRules\Rule\ShortArrowFunctionRule
+    - Danilovl\PHPStanRules\Rule\HelperStaticMethodRule
+    - Danilovl\PHPStanRules\Rule\TypedConstantRule

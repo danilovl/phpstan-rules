@@ -9,9 +9,26 @@ rules:
     - Danilovl\PHPStanRules\Rule\SingleParameterConstructorRule
     - Danilovl\PHPStanRules\Rule\TestCaseMethodOrderRule
     - Danilovl\PHPStanRules\Rule\TestMethodNameLengthRule
-    - Danilovl\PHPStanRules\Rule\ReadonlyClassRule
     - Danilovl\PHPStanRules\Rule\DataProviderReturnTypeRule
     - Danilovl\PHPStanRules\Rule\ConditionalExpectExceptionRule
     - Danilovl\PHPStanRules\Rule\ShortArrowFunctionRule
     - Danilovl\PHPStanRules\Rule\HelperStaticMethodRule
     - Danilovl\PHPStanRules\Rule\TypedConstantRule
+
+parameters:
+    danilovlRules:
+        # optional: "readonly class" forces every subclass to be readonly too, so it is off by default
+        readonlyClass: false
+
+parametersSchema:
+    danilovlRules: structure([
+        readonlyClass: bool()
+    ])
+
+conditionalTags:
+    Danilovl\PHPStanRules\Rule\ReadonlyClassRule:
+        phpstan.rules.rule: %danilovlRules.readonlyClass%
+
+services:
+    -
+        class: Danilovl\PHPStanRules\Rule\ReadonlyClassRule

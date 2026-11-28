@@ -8,7 +8,7 @@
 ## About ##
 
 Custom PHPStan rules shared by `danilovl/*` packages. They enforce code style that php-cs-fixer and PHPStan do not check:
-no array shapes in `src`, no call chains or `sprintf()` as arguments, no calls with arguments in conditions, `readonly class`, typed constants, test method order and others.
+no array shapes in `src`, no call chains or `sprintf()` as arguments, no calls with arguments in conditions, typed constants, test method order and others.
 
 ### Requirements
 
@@ -44,12 +44,29 @@ includes:
 | `app.singleParameterConstructor` | a constructor with one parameter is declared on one line | parameter on its own line | `public function __construct(private Foo $foo) {}` |
 | `app.testMethodOrder` | order in a `TestCase`: properties, `setUp`/`tearDown`, tests, data providers, helpers | provider before a test | providers after all tests |
 | `app.testMethodName` | test method name max 40 characters including `test` | `testPaymentsWithSameProductAreSplitByExactAmount` | `testSameProductSplitByAmount` |
-| `app.readonlyClass` | a class without a parent whose properties are all `readonly` is declared `readonly class` | `final class Foo { public function __construct(private readonly Bar $bar) {} }` | `final readonly class Foo { public function __construct(private Bar $bar) {} }` |
 | `app.typedConstant` | class constants declare their type | `private const LIMIT = 15;` | `private const int LIMIT = 15;` |
 | `app.arrowFunction` | an arrow function is one line and does not return a call chain | `fn (Work $work): string => $work->getAuthor()->getName()` | move the logic into a method or use a closure |
 | `app.helperStaticMethod` | methods of classes in a `Helper` namespace under `/src/` are static | `public function format(...)` in `Helper\DateHelper` | `public static function format(...)`, or move the class to `Service` |
 | `app.dataProviderReturnType` | a data provider (`#[DataProvider]`) is a static method returning `Generator` | `public static function provideCases(): iterable` | `public static function provideCases(): Generator` |
 | `app.conditionalExpectException` | no `expectException*()` inside `if`/`match`/`switch`/ternary in a `TestCase` | `if ($fails) { $this->expectException(...); }` | separate tests for the success and the failure cases |
+
+#### Optional rules
+
+These rules are off by default and are enabled in `phpstan.neon`.
+
+| Identifier | Parameter | Rule | Wrong | Right |
+|---|---|---|---|---|
+| `app.readonlyClass` | `danilovlRules.readonlyClass` | a class without a parent whose properties are all `readonly` is declared `readonly class` | `final class Foo { public function __construct(private readonly Bar $bar) {} }` | `final readonly class Foo { public function __construct(private Bar $bar) {} }` |
+
+```neon
+parameters:
+    danilovlRules:
+        readonlyClass: true
+```
+
+`app.readonlyClass` is optional because a `readonly class` can only be extended by another `readonly class`:
+in a library it breaks user classes that extend a public class and add a mutable property.
+Enable it in projects whose classes are not extension points, or ignore the extension points by path.
 
 Built-in functions with arguments (`is_string($x)`, `count($x)`) are allowed in conditions; attribute arguments are not checked by `app.newArgument`.
 

@@ -28,11 +28,13 @@ final class HelperStaticMethodRule implements Rule
     {
         $classReflection = $scope->getClassReflection();
         $namespace = $scope->getNamespace();
+
         if ($node->isStatic() || $classReflection === null || $namespace === null || !$classReflection->isClass()) {
             return [];
         }
 
         $segments = explode('\\', $namespace);
+
         if (!in_array(self::HELPER_NAMESPACE, $segments, true) || $classReflection->isAnonymous()) {
             return [];
         }

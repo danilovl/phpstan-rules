@@ -41,11 +41,13 @@ final class DataProviderReturnTypeRule implements Rule
         $errors = [];
         foreach ($class->getMethods() as $method) {
             $name = $method->name->toLowerString();
+
             if (!in_array($name, $providerNames, true)) {
                 continue;
             }
 
             $returnsGenerator = $this->returnsGenerator($method);
+
             if ($method->isStatic() && $returnsGenerator) {
                 continue;
             }
@@ -72,6 +74,7 @@ final class DataProviderReturnTypeRule implements Rule
                 foreach ($attrGroup->attrs as $attribute) {
                     $attributeName = $attribute->name->toString();
                     $firstArgument = $attribute->args[0] ?? null;
+
                     if ($attributeName !== DataProvider::class || $firstArgument === null) {
                         continue;
                     }

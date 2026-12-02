@@ -6,7 +6,7 @@ use SensitiveParameter;
 
 final class SingleParameterWithAttribute
 {
-    public function __construct(// error
+    public function __construct(
         #[SensitiveParameter]
         public string $password
     ) {}

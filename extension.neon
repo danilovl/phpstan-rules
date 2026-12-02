@@ -5,6 +5,10 @@ rules:
     - Danilovl\PHPStanRules\Rule\NoMultiArgumentNewArgumentRule
     - Danilovl\PHPStanRules\Rule\NoNestedArrayFunctionRule
     - Danilovl\PHPStanRules\Rule\NoSprintfArgumentRule
+    - Danilovl\PHPStanRules\Rule\NoConcatArgumentRule
+    - Danilovl\PHPStanRules\Rule\MultilineArrayRule
+    - Danilovl\PHPStanRules\Rule\BlankLineBeforeIfRule
+    - Danilovl\PHPStanRules\Rule\MultilineParametersRule
     - Danilovl\PHPStanRules\Rule\SingleParameterConstructorRule
     - Danilovl\PHPStanRules\Rule\TestCaseMethodOrderRule
     - Danilovl\PHPStanRules\Rule\TestMethodNameLengthRule

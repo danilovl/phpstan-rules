@@ -36,6 +36,7 @@ final class NoArrayShapeRule implements Rule
         }
 
         $docComment = $node->getDocComment();
+
         if ($docComment === null || !str_contains($scope->getFile(), self::SOURCE_DIRECTORY)) {
             return [];
         }

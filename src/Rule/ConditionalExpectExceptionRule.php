@@ -57,6 +57,7 @@ final class ConditionalExpectExceptionRule implements Rule
 
             foreach ($calls as $call) {
                 $callId = spl_object_id($call);
+
                 if (isset($reported[$callId]) || !$call instanceof MethodCall || !$call->name instanceof Identifier) {
                     continue;
                 }

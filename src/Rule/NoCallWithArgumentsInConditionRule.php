@@ -70,6 +70,7 @@ final class NoCallWithArgumentsInConditionRule implements Rule
         }
 
         $isMethodCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall;
+
         if ($isMethodCall && !$node->isFirstClassCallable() && count($node->getArgs()) > 0) {
             return true;
         }

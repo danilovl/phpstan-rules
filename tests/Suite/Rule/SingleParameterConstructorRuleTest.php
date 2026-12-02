@@ -13,11 +13,14 @@ final class SingleParameterConstructorRuleTest extends RuleTestCase
 {
     private const string MESSAGE = 'Declare a constructor with a single parameter on one line.';
 
+    private const string ATTRIBUTE_MESSAGE = 'Declare a constructor whose single parameter has an attribute on several lines: the attribute and the parameter each on its own line.';
+
     public function testValidConstructorsAreAccepted(): void
     {
         $files = [
             __DIR__ . '/../../Support/Fixture/SingleParameterOnOneLine.php',
-            __DIR__ . '/../../Support/Fixture/SeveralParameters.php'
+            __DIR__ . '/../../Support/Fixture/SeveralParameters.php',
+            __DIR__ . '/../../Support/Fixture/SingleParameterWithAttribute.php'
         ];
 
         $this->analyse($files, []);
@@ -27,11 +30,11 @@ final class SingleParameterConstructorRuleTest extends RuleTestCase
     {
         $files = [
             __DIR__ . '/../../Support/Fixture/SingleParameterOnSeveralLines.php',
-            __DIR__ . '/../../Support/Fixture/SingleParameterWithAttribute.php'
+            __DIR__ . '/../../Support/Fixture/SingleParameterWithAttributeOnOneLine.php'
         ];
         $expectedErrors = [
             [self::MESSAGE, 7],
-            [self::MESSAGE, 9]
+            [self::ATTRIBUTE_MESSAGE, 9]
         ];
 
         $this->analyse($files, $expectedErrors);

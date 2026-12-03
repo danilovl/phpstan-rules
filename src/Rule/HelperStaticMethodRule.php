@@ -15,9 +15,14 @@ use PHPStan\Rules\{
  */
 final class HelperStaticMethodRule implements Rule
 {
-    private const string HELPER_NAMESPACE = 'Helper';
-
-    private const string SOURCE_DIRECTORY = '/src/';
+    /**
+     * @param string $namespace a class with this namespace segment is a helper
+     * @param string $sourceDirectory only files whose path contains this string are checked (tests mirror src)
+     */
+    public function __construct(
+        private string $namespace = 'Helper',
+        private string $sourceDirectory = '/src/'
+    ) {}
 
     public function getNodeType(): string
     {
@@ -35,12 +40,12 @@ final class HelperStaticMethodRule implements Rule
 
         $segments = explode('\\', $namespace);
 
-        if (!in_array(self::HELPER_NAMESPACE, $segments, true) || $classReflection->isAnonymous()) {
+        if (!in_array($this->namespace, $segments, true) || $classReflection->isAnonymous()) {
             return [];
         }
 
         // tests mirror src, so their Helper namespaces contain test cases and mocks
-        if (!str_contains($scope->getFile(), self::SOURCE_DIRECTORY)) {
+        if (!str_contains($scope->getFile(), $this->sourceDirectory)) {
             return [];
         }
 

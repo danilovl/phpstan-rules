@@ -14,19 +14,19 @@ final class CallInConditionFixture
             return 0;
         }
 
-        if ($this->has('a')) { // error
+        if ($this->has('a', 'b')) { // error
             return 1;
         }
 
-        if (!$this->isReady() && self::check('a')) { // error
+        if (!$this->isReady() && self::check('a')) { // right side of &&: runs only under the condition
             return 2;
         }
 
-        foreach ($this->items('a') as $item) { // error
+        foreach ($this->items('a', 'b') as $item) { // error
             $value = $item;
         }
 
-        while ($this->has('b')) { // error
+        while ($this->has('b', 'c')) { // error
             break;
         }
 
@@ -35,9 +35,9 @@ final class CallInConditionFixture
             return 3;
         }
 
-        $result = $this->has('c') ? 4 : 5; // error
+        $result = $this->has('c', 'd') ? 4 : 5; // error
 
-        return match ($this->items('d')) { // error
+        return match ($this->items('d', 'e')) { // error
             [] => $result,
             default => 6
         };
@@ -53,16 +53,16 @@ final class CallInConditionFixture
         return true;
     }
 
-    public function has(string $name): bool
+    public function has(string $name, string $suffix = ''): bool
     {
-        return $name !== '';
+        return $name . $suffix !== '';
     }
 
     /**
      * @return list<string>
      */
-    public function items(string $name): array
+    public function items(string $name, string $suffix = ''): array
     {
-        return [$name];
+        return [$name . $suffix];
     }
 }

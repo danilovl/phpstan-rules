@@ -11,21 +11,36 @@ use PHPStan\Testing\RuleTestCase;
  */
 final class BlankLineBeforeIfRuleTest extends RuleTestCase
 {
-    private const string MESSAGE = 'Add an empty line before if, unless its condition uses only the variable assigned on the line above.';
+    private const string MESSAGE = 'Add an empty line before if, unless its condition uses the variable assigned on the line above.';
+
+    private const string STRICT_MESSAGE = 'Add an empty line before if, unless its condition uses only the variable assigned on the line above.';
+
+    private const string FIXTURE = __DIR__ . '/../../Support/Fixture/BlankLineBeforeIfFixture.php';
+
+    private ?BlankLineBeforeIfRule $rule = null;
 
     public function testReportsViolations(): void
     {
-        $files = [__DIR__ . '/../../Support/Fixture/BlankLineBeforeIfFixture.php'];
         $expectedErrors = [
-            [self::MESSAGE, 16],
-            [self::MESSAGE, 26],
+            [self::MESSAGE, 26]
         ];
 
-        $this->analyse($files, $expectedErrors);
+        $this->analyse([self::FIXTURE], $expectedErrors);
+    }
+
+    public function testStrictMode(): void
+    {
+        $this->rule = new BlankLineBeforeIfRule(strict: true);
+        $expectedErrors = [
+            [self::STRICT_MESSAGE, 16],
+            [self::STRICT_MESSAGE, 26]
+        ];
+
+        $this->analyse([self::FIXTURE], $expectedErrors);
     }
 
     protected function getRule(): Rule
     {
-        return new BlankLineBeforeIfRule;
+        return $this->rule ?? new BlankLineBeforeIfRule;
     }
 }

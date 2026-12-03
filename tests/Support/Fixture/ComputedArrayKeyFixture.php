@@ -17,8 +17,13 @@ final class ComputedArrayKeyFixture
         $sum = $items[$key] + $items['a'] + $items[0] + $items[-1] + $items[self::KEY] + $items[PHP_INT_MAX];
         $sum += $items[$key . 'x']; // error
         $sum += $items[count($items)]; // error
-        $sum += $items[$this->key]; // error
+        $sum += $items[$this->self()->key]; // error
 
         return $sum;
+    }
+
+    public function self(): self
+    {
+        return $this;
     }
 }

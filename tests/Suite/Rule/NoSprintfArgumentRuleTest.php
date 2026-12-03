@@ -24,6 +24,22 @@ final class NoSprintfArgumentRuleTest extends RuleTestCase
         $this->analyse($files, $expectedErrors);
     }
 
+    public function testConditionalPartsAccepted(): void
+    {
+        $files = [__DIR__ . '/../../Support/Fixture/ConditionalExpressionFixture.php'];
+        $expectedErrors = [
+            [self::MESSAGE, 23]
+        ];
+
+        $this->analyse($files, $expectedErrors);
+    }
+
+    public static function getAdditionalConfigFiles(): array
+    {
+        // registers the node visitors (conditional expressions, arguments of attributes)
+        return [__DIR__ . '/../../../extension.neon'];
+    }
+
     protected function getRule(): Rule
     {
         return new NoSprintfArgumentRule;

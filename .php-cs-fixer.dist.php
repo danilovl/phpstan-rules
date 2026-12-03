@@ -5,6 +5,8 @@ $finder = (new PhpCsFixer\Finder())
     ->exclude('var')
     // php-cs-fixer 3.92 does not support PHP 8.5 closures in attributes ("visibility_required" adds "public" to them)
     ->notPath([
+        // the fixture keeps imports of one namespace split on purpose ("group_import" would merge them)
+        'Support/Fixture/UseGroupingFixture.php',
         'Mock/MapIf/MockDtoIfClosure.php',
         'Mock/MapTransform/MockDtoTransformClosure.php',
     ]);

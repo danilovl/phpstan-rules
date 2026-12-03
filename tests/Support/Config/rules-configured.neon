@@ -1,0 +1,7 @@
+parameters:
+    danilovlRules:
+        sprintfArgument: false
+        multilineArray:
+            enabled: false
+        testMethodName:
+            maxLength: 60

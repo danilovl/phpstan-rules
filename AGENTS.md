@@ -3,7 +3,7 @@
 ## Project
 
 `danilovl/phpstan-rules` is a PHPStan extension (`type: phpstan-extension`) with custom rules shared by `danilovl/*` packages.
-`extension.neon` registers the rules (optional ones behind a `danilovlRules.*` parameter, off by default); `phpstan/extension-installer` includes it automatically through `extra.phpstan.includes` in `composer.json`.
+`extension.neon` registers every rule as a service switched on and off by a `danilovlRules.*` parameter (optional ones off by default); `phpstan/extension-installer` includes it automatically through `extra.phpstan.includes` in `composer.json`.
 
 Requirements: PHP 8.5+, `phpstan/phpstan` 2.1+.
 
@@ -22,7 +22,8 @@ Docker: `docker-compose up -d`, then run the commands in the `php` service (`doc
 
 ```
 src/
-  Helper/               static helpers shared by rules (CallChainHelper)
+  Helper/               static helpers shared by rules (CallChainHelper, ArgumentHelper)
+  NodeVisitor/          parser node visitors that mark nodes for rules (YieldArrayVisitor: arrays after yield, AttributeArgumentVisitor: code inside attributes, ConditionalExpressionVisitor: code that runs only under a condition, ArgumentArrayVisitor: arrays passed as arguments, ConstantArrayVisitor: arrays in constant values)
   Rule/                 one class per rule, `final`, implements PHPStan\Rules\Rule
 extension.neon          registers the rules, optional rules via parameters + conditionalTags (keep it in sync with src/Rule)
 tests/
@@ -35,27 +36,34 @@ tests/
 
 ## Rules
 
-| Identifier | Class | Enabled |
+| Identifier | Class | Switch |
 |---|---|---|
 | `app.noArrayShape` | `NoArrayShapeRule` | optional: `danilovlRules.noArrayShape` |
-| `app.nestedArrayFunction` | `NoNestedArrayFunctionRule` | always |
-| `app.callInCondition` | `NoCallWithArgumentsInConditionRule` | always |
-| `app.computedArrayKey` | `NoComputedArrayKeyRule` | always |
-| `app.sprintfArgument` | `NoSprintfArgumentRule` | always |
-| `app.newArgument` | `NoMultiArgumentNewArgumentRule` | always |
-| `app.callChainArgument` | `NoCallChainArgumentRule` | always |
-| `app.singleParameterConstructor` | `SingleParameterConstructorRule` | always |
-| `app.testMethodOrder` | `TestCaseMethodOrderRule` | always |
-| `app.testMethodName` | `TestMethodNameLengthRule` | always |
+| `app.nestedArrayFunction` | `NoNestedArrayFunctionRule` | on: `danilovlRules.nestedArrayFunction` |
+| `app.callInCondition` | `NoCallWithArgumentsInConditionRule` | on: `danilovlRules.callInCondition` |
+| `app.computedArrayKey` | `NoComputedArrayKeyRule` | on: `danilovlRules.computedArrayKey` |
+| `app.sprintfArgument` | `NoSprintfArgumentRule` | on: `danilovlRules.sprintfArgument` |
+| `app.newArgument` | `NoMultiArgumentNewArgumentRule` | on: `danilovlRules.newArgument` |
+| `app.callChainArgument` | `NoCallChainArgumentRule` | on: `danilovlRules.callChainArgument` |
+| `app.singleParameterConstructor` | `SingleParameterConstructorRule` | on: `danilovlRules.singleParameterConstructor` |
+| `app.testMethodOrder` | `TestCaseMethodOrderRule` | on: `danilovlRules.testMethodOrder` |
+| `app.testMethodName` | `TestMethodNameLengthRule` | on: `danilovlRules.testMethodName` |
 | `app.readonlyClass` | `ReadonlyClassRule` | optional: `danilovlRules.readonlyClass` |
-| `app.typedConstant` | `TypedConstantRule` | always |
-| `app.arrowFunction` | `ShortArrowFunctionRule` | always |
-| `app.helperStaticMethod` | `HelperStaticMethodRule` | always |
-| `app.dataProviderReturnType` | `DataProviderReturnTypeRule` | always |
-| `app.conditionalExpectException` | `ConditionalExpectExceptionRule` | always |
+| `app.typedConstant` | `TypedConstantRule` | on: `danilovlRules.typedConstant` |
+| `app.callInArray` | `NoMultilineCallInArrayRule` | on: `danilovlRules.callInArray` |
+| `app.generatorReturnType` | `GeneratorReturnTypeRule` | on: `danilovlRules.generatorReturnType` |
+| `app.groupUse` | `GroupUseRule` | on: `danilovlRules.groupUse.enabled` |
+| `app.useGrouping` | `UseGroupingRule` | on: `danilovlRules.useGrouping` |
+| `app.arrowFunction` | `ShortArrowFunctionRule` | on: `danilovlRules.arrowFunction` |
+| `app.helperStaticMethod` | `HelperStaticMethodRule` | on: `danilovlRules.helperStaticMethod` |
+| `app.dataProviderReturnType` | `DataProviderReturnTypeRule` | on: `danilovlRules.dataProviderReturnType` |
+| `app.conditionalExpectException` | `ConditionalExpectExceptionRule` | on: `danilovlRules.conditionalExpectException` |
 
-- Optional rules: a rule whose fix can break code of the projects that use it (BC-breaking for libraries) is off by default.
-  It is registered in `extension.neon` as a service with `conditionalTags` (`phpstan.rules.rule: %danilovlRules.<name>%`), the parameter is declared in `parameters` (default `false`) and `parametersSchema`.
+- Every rule is a service in `extension.neon` switched by `conditionalTags` (`phpstan.rules.rule: %danilovlRules.<name>%`).
+  The key is the identifier without `app.`: a boolean for a rule without settings (`sprintfArgument: true`),
+  a structure with `enabled` and the settings for a rule with settings (`multilineArray: { enabled: true, ... }`); settings go to the constructor as `arguments`.
+  Every key is declared in `parameters` (the default) and in `parametersSchema`. Keep `readonlyClass` and `noArrayShape` booleans: projects already set them.
+- Optional rules: a rule whose fix can break code of the projects that use it (BC-breaking for libraries) is off by default (`false`).
   It stays off in the package's own `phpstan.neon` too; only the ExtensionConfig tests switch it on.
 - Every error has an `app.*` identifier (`RuleErrorBuilder::...->identifier()`), so projects can ignore one rule by identifier.
 - Identifiers and messages are public API: renaming one breaks `ignoreErrors` in the projects that use the package. Rename them only on purpose and note it in CHANGELOG.md.
@@ -65,7 +73,7 @@ tests/
 
 - PHP 8.5+. Every file starts with `<?php declare(strict_types=1);` on one line.
 - Strict types for all properties, parameters and return types; typed constants (`private const int MAX_LENGTH = 40;`).
-- Rule classes are `final`; group imports from one namespace (`use PHPStan\Rules\{Rule, RuleErrorBuilder};`).
+- Rule classes are `final`; group imports from one namespace, one name per line (`use PHPStan\Rules\{` / `    Rule,` / `    RuleErrorBuilder` / `};`), checked by `app.groupUse`.
 - `new` without empty parentheses.
 - The package follows its own rules: `composer phpstan` includes `extension.neon`.
 - PSR-12 and `.php-cs-fixer.dist.php`.
@@ -75,7 +83,7 @@ tests/
 
 - A new rule gets:
   - the class in `src/Rule/`
-  - a line in `extension.neon` (or, for an optional rule, a service + `conditionalTags` + parameter, and a case in the ExtensionConfig tests)
+  - a service + `conditionalTags` + parameter (with its settings) in `extension.neon`, and the key in README «Configuration» (a row in «Rules without settings», or its own `#####` subsection with a neon block and a settings table)
   - a test in `tests/Suite/Rule/`
   - a fixture in `tests/Support/Fixture/` (one class per file, lines expected to fail are marked with `// error`)
   - a row in the README table (optional rules in the "Optional rules" table)

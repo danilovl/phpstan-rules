@@ -13,6 +13,8 @@ final class HelperStaticMethodRuleTest extends RuleTestCase
 {
     private const string CLASS_NAME = 'Danilovl\\PHPStanRules\\Tests\\Support\\Fixture\\src\\Helper\\StringHelperFixture';
 
+    private ?HelperStaticMethodRule $rule = null;
+
     public function testReportsViolations(): void
     {
         $files = [
@@ -29,6 +31,13 @@ final class HelperStaticMethodRuleTest extends RuleTestCase
         $this->analyse($files, $expectedErrors);
     }
 
+    public function testNamespaceConfigured(): void
+    {
+        $this->rule = new HelperStaticMethodRule(namespace: 'Utility');
+
+        $this->analyse([__DIR__ . '/../../Support/Fixture/src/Helper/StringHelperFixture.php'], []);
+    }
+
     private function message(string $method): string
     {
         return sprintf('Method "%s" of helper class "%s" must be static: a helper has no state and no dependencies, otherwise move it to a service.', $method, self::CLASS_NAME);
@@ -36,6 +45,6 @@ final class HelperStaticMethodRuleTest extends RuleTestCase
 
     protected function getRule(): Rule
     {
-        return new HelperStaticMethodRule;
+        return $this->rule ?? new HelperStaticMethodRule;
     }
 }

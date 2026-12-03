@@ -2,6 +2,11 @@
 
 namespace Danilovl\PHPStanRules\Rule;
 
+use Danilovl\PHPStanRules\Helper\ArgumentHelper;
+use Danilovl\PHPStanRules\NodeVisitor\{
+    AttributeArgumentVisitor,
+    ConditionalExpressionVisitor
+};
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Name;
@@ -16,6 +21,11 @@ use PHPStan\Rules\{
  */
 final class NoNestedArrayFunctionRule implements Rule
 {
+    /**
+     * @param bool $allowOnOwnLine an argument on its own line of a multi-line call may be array_*()
+     */
+    public function __construct(private bool $allowOnOwnLine = true) {}
+
     public function getNodeType(): string
     {
         return FuncCall::class;
@@ -23,6 +33,11 @@ final class NoNestedArrayFunctionRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
+        $isInAttribute = $node->getAttribute(AttributeArgumentVisitor::ATTRIBUTE) === true;
+        if ($isInAttribute) {
+            return [];
+        }
+
         if ($node->isFirstClassCallable()) {
             return [];
         }
@@ -30,11 +45,21 @@ final class NoNestedArrayFunctionRule implements Rule
         $errors = [];
         foreach ($node->getArgs() as $arg) {
             $value = $arg->value;
+            $isConditional = $value->getAttribute(ConditionalExpressionVisitor::ATTRIBUTE) === true;
+            if ($isConditional) {
+                continue;
+            }
+
             if (!$value instanceof FuncCall || !$value->name instanceof Name) {
                 continue;
             }
 
             if (!str_starts_with($value->name->toLowerString(), 'array_')) {
+                continue;
+            }
+
+            $isOnOwnLine = $this->allowOnOwnLine && ArgumentHelper::isOnOwnLine($node, $arg);
+            if ($isOnOwnLine) {
                 continue;
             }
 

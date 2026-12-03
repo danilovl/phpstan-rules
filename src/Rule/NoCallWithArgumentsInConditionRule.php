@@ -2,6 +2,8 @@
 
 namespace Danilovl\PHPStanRules\Rule;
 
+use Danilovl\PHPStanRules\Helper\ArgumentHelper;
+use Danilovl\PHPStanRules\NodeVisitor\ConditionalExpressionVisitor;
 use PhpParser\Node;
 use PhpParser\Node\Expr\{
     ArrowFunction,
@@ -10,7 +12,8 @@ use PhpParser\Node\Expr\{
     MethodCall,
     NullsafeMethodCall,
     StaticCall,
-    Ternary
+    Ternary,
+    Variable
 };
 use PhpParser\Node\Stmt\{
     Do_,
@@ -33,6 +36,11 @@ use PHPStan\Rules\{
  */
 final class NoCallWithArgumentsInConditionRule implements Rule
 {
+    /**
+     * @param bool $allowSimpleCall one -> from a variable with one plain argument ($items->contains($item)) may stay in the condition
+     */
+    public function __construct(private bool $allowSimpleCall = true) {}
+
     public function getNodeType(): string
     {
         return Node::class;
@@ -63,16 +71,38 @@ final class NoCallWithArgumentsInConditionRule implements Rule
         return [$error];
     }
 
+    /**
+     * $collection->contains($item): one -> from a variable and one plain argument reads well inside the condition.
+     */
+    private function isSimpleCall(Node $node): bool
+    {
+        $isInstanceCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall;
+        if (!$isInstanceCall || !$node->var instanceof Variable) {
+            return false;
+        }
+
+        $args = $node->getArgs();
+        if (count($args) !== 1) {
+            return false;
+        }
+
+        return ArgumentHelper::isSimpleValue($args[0]->value);
+    }
+
     private function containsCallWithArguments(Node $node): bool
     {
-        if ($node instanceof Closure || $node instanceof ArrowFunction) {
+        // a call that runs only under a condition ($a === null || $a->has($b)) cannot be moved before the statement
+        $isConditional = $node->getAttribute(ConditionalExpressionVisitor::ATTRIBUTE) === true;
+        if ($node instanceof Closure || $node instanceof ArrowFunction || $isConditional) {
             return false;
         }
 
         $isMethodCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall || $node instanceof StaticCall;
 
         if ($isMethodCall && !$node->isFirstClassCallable() && count($node->getArgs()) > 0) {
-            return true;
+            $isSimpleCall = $this->allowSimpleCall && $this->isSimpleCall($node);
+
+            return !$isSimpleCall;
         }
 
         foreach ($node->getSubNodeNames() as $name) {

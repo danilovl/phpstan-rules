@@ -25,9 +25,15 @@ use PHPStan\Rules\{
 /**
  * @implements Rule<Node>
  */
-final class BlankLineBeforeIfRule implements Rule
+final readonly class BlankLineBeforeIfRule implements Rule
 {
     private const string THIS_VARIABLE = 'this';
+
+    private const string MESSAGE = 'Add an empty line before if, unless its condition uses the variable assigned on the line above.';
+
+    private const string STRICT_MESSAGE = 'Add an empty line before if, unless its condition uses only the variable assigned on the line above.';
+
+    public function __construct(private bool $strict = false) {}
 
     public function getNodeType(): string
     {
@@ -92,12 +98,16 @@ final class BlankLineBeforeIfRule implements Rule
 
         $assignedVariable = $this->assignedVariable($previous);
         $conditionVariables = $this->conditionVariables($if);
-        $isOwnVariable = $assignedVariable !== null && $conditionVariables === [$assignedVariable];
-        if ($isOwnVariable) {
+        $usesVariable = $assignedVariable !== null && in_array($assignedVariable, $conditionVariables, true);
+        $isOnlyVariable = $assignedVariable !== null && $conditionVariables === [$assignedVariable];
+        $isAllowed = $this->strict ? $isOnlyVariable : $usesVariable;
+        if ($isAllowed) {
             return null;
         }
 
-        return RuleErrorBuilder::message('Add an empty line before if, unless its condition uses only the variable assigned on the line above.')
+        $message = $this->strict ? self::STRICT_MESSAGE : self::MESSAGE;
+
+        return RuleErrorBuilder::message($message)
             ->identifier('app.blankLineBeforeIf')
             ->line($if->getStartLine())
             ->build();

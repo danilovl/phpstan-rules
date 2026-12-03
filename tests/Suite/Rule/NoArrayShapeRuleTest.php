@@ -25,6 +25,16 @@ final class NoArrayShapeRuleTest extends RuleTestCase
         $this->analyse($files, $expectedErrors);
     }
 
+    public function testOverriddenMethodAccepted(): void
+    {
+        $files = [__DIR__ . '/../../Support/Fixture/src/ArrayShapeOverrideFixture.php'];
+        $expectedErrors = [
+            [self::MESSAGE, 15]
+        ];
+
+        $this->analyse($files, $expectedErrors);
+    }
+
     protected function getRule(): Rule
     {
         return new NoArrayShapeRule;

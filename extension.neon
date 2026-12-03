@@ -1,44 +1,389 @@
-rules:
-    - Danilovl\PHPStanRules\Rule\NoCallChainArgumentRule
-    - Danilovl\PHPStanRules\Rule\NoCallWithArgumentsInConditionRule
-    - Danilovl\PHPStanRules\Rule\NoComputedArrayKeyRule
-    - Danilovl\PHPStanRules\Rule\NoMultiArgumentNewArgumentRule
-    - Danilovl\PHPStanRules\Rule\NoNestedArrayFunctionRule
-    - Danilovl\PHPStanRules\Rule\NoSprintfArgumentRule
-    - Danilovl\PHPStanRules\Rule\NoConcatArgumentRule
-    - Danilovl\PHPStanRules\Rule\MultilineArrayRule
-    - Danilovl\PHPStanRules\Rule\BlankLineBeforeIfRule
-    - Danilovl\PHPStanRules\Rule\MultilineParametersRule
-    - Danilovl\PHPStanRules\Rule\SingleParameterConstructorRule
-    - Danilovl\PHPStanRules\Rule\TestCaseMethodOrderRule
-    - Danilovl\PHPStanRules\Rule\TestMethodNameLengthRule
-    - Danilovl\PHPStanRules\Rule\DataProviderReturnTypeRule
-    - Danilovl\PHPStanRules\Rule\ConditionalExpectExceptionRule
-    - Danilovl\PHPStanRules\Rule\ShortArrowFunctionRule
-    - Danilovl\PHPStanRules\Rule\HelperStaticMethodRule
-    - Danilovl\PHPStanRules\Rule\TypedConstantRule
-
 parameters:
+    # Every rule can be switched off in phpstan.neon:
+    #   a rule without settings is a boolean (sprintfArgument: false),
+    #   a rule with settings has "enabled" (multilineArray: { enabled: false }).
+    # The defaults below are the recommended setup.
     danilovlRules:
-        # optional: "readonly class" forces every subclass to be readonly too, so it is off by default
+        # Arguments
+        sprintfArgument: true
+        concatArgument:
+            enabled: true
+            # SQL / DQL fragments (') AS HIDDEN total', 'MAX(') may be concatenated in place
+            allowSql: true
+        callChainArgument:
+            enabled: true
+            # an argument on its own line of a multi-line call may chain up to this many calls
+            ownLineCalls: 3
+            # a chain with one of these methods (Doctrine $queryBuilder->expr()) is not checked
+            queryExpressionMethods:
+                - expr
+            # a chain of up to this many calls may stay in place: $a->set($b->getProduct()->getCategory())
+            inlineCalls: 2
+            # ... when its line is not longer than this; 0 - no line length limit
+            inlineLineLength: 120
+        newArgument:
+            enabled: true
+            # a named argument on its own line may create an object from plain values: position: new Position(lat: $lat)
+            allowNamedOnOwnLine: true
+        nestedArrayFunction:
+            enabled: true
+            # an argument on its own line of a multi-line call may be array_*()
+            allowOnOwnLine: true
+
+        # Conditions and keys
+        callInCondition:
+            enabled: true
+            # one -> from a variable with one plain argument ($items->contains($item)) may stay in a condition
+            allowSimpleCall: true
+        computedArrayKey:
+            enabled: true
+            # one -> from a variable ($row->id, $item->getId()) is a simple key
+            allowSingleAccess: true
+            # $items[array_key_last($items)] is reported with "use array_last()"
+            suggestArrayEndFunctions: true
+            # a variable plus or minus a number ($items[$index + 1]) is a simple key
+            allowIndexOffset: true
+
+        # Formatting
+        multilineArray:
+            enabled: true
+            # a single-line array is allowed until it reaches one of these limits
+            keyedItems: 3
+            objects: 2
+            nestedArrays: 2
+            depth: 2
+            # several literal items (strings, numbers) may share a line while the line is not longer than this
+            lineLength: 120 # 0 - no line length limit
+            # files whose path contains one of these strings use the "tests" limits
+            testPaths:
+                - /tests/
+            # limits for an array in the value of a constant (private const array MAP = [...]), outside tests
+            constants:
+                keyedItems: 3
+                objects: 2
+                nestedArrays: 2
+                depth: 2
+            tests:
+                keyedItems: 5
+                objects: 3
+                nestedArrays: 3
+                depth: 3
+                # false: items of a multi-line array may share a line in tests
+                sharedLine: false
+                # false: an array after yield (a data provider case) is not checked in tests
+                checkYield: false
+                # true: in tests a multi-line array passed as an argument is assigned to a variable first
+                arrayArgument: true
+        callInArray: true
+        multilineParameters:
+            enabled: true
+            # parameters are written one per line when the signature line is longer than lineLength,
+            # or when there are this many parameters or more (0 - no limit by count)
+            lineLength: 120 # 0 - no line length limit
+            parameters: 0
+        singleParameterConstructor: true
+        blankLineBeforeIf:
+            enabled: true
+            # true: an "if" right after an assignment may use only the assigned variable
+            strict: false
+        arrowFunction: true
+
+        # Declarations
+        typedConstant: true
+        generatorReturnType: true
+        useGrouping: true
+        groupUse:
+            enabled: true
+            # a group on one line (use App\Model\{First, Second};) is allowed
+            allowSingleLine: false
+        helperStaticMethod:
+            enabled: true
+            # a class with this namespace segment is a helper
+            namespace: Helper
+            # only files whose path contains this string are checked (tests mirror src)
+            sourceDirectory: /src/
+
+        # Tests
+        testMethodOrder: true
+        testMethodName:
+            enabled: true
+            maxLength: 40
+        dataProviderReturnType: true
+        conditionalExpectException: true
+
+        # Optional, off by default
+        # "readonly class" forces every subclass to be readonly too
         readonlyClass: false
-        # optional: replacing array{...} with a DTO changes the public return types of a library
+        # replacing array{...} with a DTO changes the public return types of a library
         noArrayShape: false
 
 parametersSchema:
     danilovlRules: structure([
+        sprintfArgument: bool(),
+        concatArgument: structure([
+            enabled: bool(),
+            allowSql: bool()
+        ]),
+        callChainArgument: structure([
+            enabled: bool(),
+            ownLineCalls: int(),
+            queryExpressionMethods: listOf(string()),
+            inlineCalls: int(),
+            inlineLineLength: int()
+        ]),
+        newArgument: structure([
+            enabled: bool(),
+            allowNamedOnOwnLine: bool()
+        ]),
+        nestedArrayFunction: structure([
+            enabled: bool(),
+            allowOnOwnLine: bool()
+        ]),
+        callInCondition: structure([
+            enabled: bool(),
+            allowSimpleCall: bool()
+        ]),
+        computedArrayKey: structure([
+            enabled: bool(),
+            allowSingleAccess: bool(),
+            suggestArrayEndFunctions: bool(),
+            allowIndexOffset: bool()
+        ]),
+        multilineArray: structure([
+            enabled: bool(),
+            keyedItems: int(),
+            objects: int(),
+            nestedArrays: int(),
+            depth: int(),
+            lineLength: int(),
+            testPaths: listOf(string()),
+            constants: structure([
+                keyedItems: int(),
+                objects: int(),
+                nestedArrays: int(),
+                depth: int()
+            ]),
+            tests: structure([
+                keyedItems: int(),
+                objects: int(),
+                nestedArrays: int(),
+                depth: int(),
+                sharedLine: bool(),
+                checkYield: bool(),
+                arrayArgument: bool()
+            ])
+        ]),
+        callInArray: bool(),
+        multilineParameters: structure([
+            enabled: bool(),
+            lineLength: int(),
+            parameters: int()
+        ]),
+        singleParameterConstructor: bool(),
+        blankLineBeforeIf: structure([
+            enabled: bool(),
+            strict: bool()
+        ]),
+        arrowFunction: bool(),
+        typedConstant: bool(),
+        generatorReturnType: bool(),
+        useGrouping: bool(),
+        groupUse: structure([
+            enabled: bool(),
+            allowSingleLine: bool()
+        ]),
+        helperStaticMethod: structure([
+            enabled: bool(),
+            namespace: string(),
+            sourceDirectory: string()
+        ]),
+        testMethodOrder: bool(),
+        testMethodName: structure([
+            enabled: bool(),
+            maxLength: int()
+        ]),
+        dataProviderReturnType: bool(),
+        conditionalExpectException: bool(),
         readonlyClass: bool(),
         noArrayShape: bool()
     ])
 
 conditionalTags:
+    Danilovl\PHPStanRules\Rule\NoSprintfArgumentRule:
+        phpstan.rules.rule: %danilovlRules.sprintfArgument%
+    Danilovl\PHPStanRules\Rule\NoConcatArgumentRule:
+        phpstan.rules.rule: %danilovlRules.concatArgument.enabled%
+    Danilovl\PHPStanRules\Rule\NoCallChainArgumentRule:
+        phpstan.rules.rule: %danilovlRules.callChainArgument.enabled%
+    Danilovl\PHPStanRules\Rule\NoMultiArgumentNewArgumentRule:
+        phpstan.rules.rule: %danilovlRules.newArgument.enabled%
+    Danilovl\PHPStanRules\Rule\NoNestedArrayFunctionRule:
+        phpstan.rules.rule: %danilovlRules.nestedArrayFunction.enabled%
+    Danilovl\PHPStanRules\Rule\NoCallWithArgumentsInConditionRule:
+        phpstan.rules.rule: %danilovlRules.callInCondition.enabled%
+    Danilovl\PHPStanRules\Rule\NoComputedArrayKeyRule:
+        phpstan.rules.rule: %danilovlRules.computedArrayKey.enabled%
+    Danilovl\PHPStanRules\Rule\MultilineArrayRule:
+        phpstan.rules.rule: %danilovlRules.multilineArray.enabled%
+    Danilovl\PHPStanRules\Rule\NoMultilineCallInArrayRule:
+        phpstan.rules.rule: %danilovlRules.callInArray%
+    Danilovl\PHPStanRules\Rule\MultilineParametersRule:
+        phpstan.rules.rule: %danilovlRules.multilineParameters.enabled%
+    Danilovl\PHPStanRules\Rule\SingleParameterConstructorRule:
+        phpstan.rules.rule: %danilovlRules.singleParameterConstructor%
+    Danilovl\PHPStanRules\Rule\BlankLineBeforeIfRule:
+        phpstan.rules.rule: %danilovlRules.blankLineBeforeIf.enabled%
+    Danilovl\PHPStanRules\Rule\ShortArrowFunctionRule:
+        phpstan.rules.rule: %danilovlRules.arrowFunction%
+    Danilovl\PHPStanRules\Rule\TypedConstantRule:
+        phpstan.rules.rule: %danilovlRules.typedConstant%
+    Danilovl\PHPStanRules\Rule\GeneratorReturnTypeRule:
+        phpstan.rules.rule: %danilovlRules.generatorReturnType%
+    Danilovl\PHPStanRules\Rule\GroupUseRule:
+        phpstan.rules.rule: %danilovlRules.groupUse.enabled%
+    Danilovl\PHPStanRules\Rule\UseGroupingRule:
+        phpstan.rules.rule: %danilovlRules.useGrouping%
+    Danilovl\PHPStanRules\Rule\HelperStaticMethodRule:
+        phpstan.rules.rule: %danilovlRules.helperStaticMethod.enabled%
+    Danilovl\PHPStanRules\Rule\TestCaseMethodOrderRule:
+        phpstan.rules.rule: %danilovlRules.testMethodOrder%
+    Danilovl\PHPStanRules\Rule\TestMethodNameLengthRule:
+        phpstan.rules.rule: %danilovlRules.testMethodName.enabled%
+    Danilovl\PHPStanRules\Rule\DataProviderReturnTypeRule:
+        phpstan.rules.rule: %danilovlRules.dataProviderReturnType%
+    Danilovl\PHPStanRules\Rule\ConditionalExpectExceptionRule:
+        phpstan.rules.rule: %danilovlRules.conditionalExpectException%
     Danilovl\PHPStanRules\Rule\ReadonlyClassRule:
         phpstan.rules.rule: %danilovlRules.readonlyClass%
     Danilovl\PHPStanRules\Rule\NoArrayShapeRule:
         phpstan.rules.rule: %danilovlRules.noArrayShape%
 
 services:
+    # Arguments
+    -
+        class: Danilovl\PHPStanRules\Rule\NoSprintfArgumentRule
+    -
+        class: Danilovl\PHPStanRules\Rule\NoConcatArgumentRule
+        arguments:
+            allowSql: %danilovlRules.concatArgument.allowSql%
+    -
+        class: Danilovl\PHPStanRules\Rule\NoCallChainArgumentRule
+        arguments:
+            ownLineCalls: %danilovlRules.callChainArgument.ownLineCalls%
+            queryExpressionMethods: %danilovlRules.callChainArgument.queryExpressionMethods%
+            inlineCalls: %danilovlRules.callChainArgument.inlineCalls%
+            inlineLineLength: %danilovlRules.callChainArgument.inlineLineLength%
+    -
+        class: Danilovl\PHPStanRules\Rule\NoMultiArgumentNewArgumentRule
+        arguments:
+            allowNamedOnOwnLine: %danilovlRules.newArgument.allowNamedOnOwnLine%
+    -
+        class: Danilovl\PHPStanRules\Rule\NoNestedArrayFunctionRule
+        arguments:
+            allowOnOwnLine: %danilovlRules.nestedArrayFunction.allowOnOwnLine%
+
+    # Conditions and keys
+    -
+        class: Danilovl\PHPStanRules\Rule\NoCallWithArgumentsInConditionRule
+        arguments:
+            allowSimpleCall: %danilovlRules.callInCondition.allowSimpleCall%
+    -
+        class: Danilovl\PHPStanRules\Rule\NoComputedArrayKeyRule
+        arguments:
+            allowSingleAccess: %danilovlRules.computedArrayKey.allowSingleAccess%
+            suggestArrayEndFunctions: %danilovlRules.computedArrayKey.suggestArrayEndFunctions%
+            allowIndexOffset: %danilovlRules.computedArrayKey.allowIndexOffset%
+
+    # Formatting
+    -
+        class: Danilovl\PHPStanRules\Rule\MultilineArrayRule
+        arguments:
+            keyedItems: %danilovlRules.multilineArray.keyedItems%
+            objects: %danilovlRules.multilineArray.objects%
+            nestedArrays: %danilovlRules.multilineArray.nestedArrays%
+            depth: %danilovlRules.multilineArray.depth%
+            lineLength: %danilovlRules.multilineArray.lineLength%
+            testKeyedItems: %danilovlRules.multilineArray.tests.keyedItems%
+            testObjects: %danilovlRules.multilineArray.tests.objects%
+            testNestedArrays: %danilovlRules.multilineArray.tests.nestedArrays%
+            testDepth: %danilovlRules.multilineArray.tests.depth%
+            testSharedLine: %danilovlRules.multilineArray.tests.sharedLine%
+            testCheckYield: %danilovlRules.multilineArray.tests.checkYield%
+            testArrayArgument: %danilovlRules.multilineArray.tests.arrayArgument%
+            testPaths: %danilovlRules.multilineArray.testPaths%
+            constantKeyedItems: %danilovlRules.multilineArray.constants.keyedItems%
+            constantObjects: %danilovlRules.multilineArray.constants.objects%
+            constantNestedArrays: %danilovlRules.multilineArray.constants.nestedArrays%
+            constantDepth: %danilovlRules.multilineArray.constants.depth%
+    -
+        class: Danilovl\PHPStanRules\Rule\NoMultilineCallInArrayRule
+    -
+        class: Danilovl\PHPStanRules\Rule\MultilineParametersRule
+        arguments:
+            lineLength: %danilovlRules.multilineParameters.lineLength%
+            parameters: %danilovlRules.multilineParameters.parameters%
+    -
+        class: Danilovl\PHPStanRules\Rule\SingleParameterConstructorRule
+    -
+        class: Danilovl\PHPStanRules\Rule\BlankLineBeforeIfRule
+        arguments:
+            strict: %danilovlRules.blankLineBeforeIf.strict%
+    -
+        class: Danilovl\PHPStanRules\Rule\ShortArrowFunctionRule
+
+    # Declarations
+    -
+        class: Danilovl\PHPStanRules\Rule\TypedConstantRule
+    -
+        class: Danilovl\PHPStanRules\Rule\GeneratorReturnTypeRule
+    -
+        class: Danilovl\PHPStanRules\Rule\UseGroupingRule
+    -
+        class: Danilovl\PHPStanRules\Rule\GroupUseRule
+        arguments:
+            allowSingleLine: %danilovlRules.groupUse.allowSingleLine%
+    -
+        class: Danilovl\PHPStanRules\Rule\HelperStaticMethodRule
+        arguments:
+            namespace: %danilovlRules.helperStaticMethod.namespace%
+            sourceDirectory: %danilovlRules.helperStaticMethod.sourceDirectory%
+
+    # Tests
+    -
+        class: Danilovl\PHPStanRules\Rule\TestCaseMethodOrderRule
+    -
+        class: Danilovl\PHPStanRules\Rule\TestMethodNameLengthRule
+        arguments:
+            maxLength: %danilovlRules.testMethodName.maxLength%
+    -
+        class: Danilovl\PHPStanRules\Rule\DataProviderReturnTypeRule
+    -
+        class: Danilovl\PHPStanRules\Rule\ConditionalExpectExceptionRule
+
+    # Optional
     -
         class: Danilovl\PHPStanRules\Rule\ReadonlyClassRule
     -
         class: Danilovl\PHPStanRules\Rule\NoArrayShapeRule
+
+    # Node visitors used by the rules
+    -
+        class: Danilovl\PHPStanRules\NodeVisitor\YieldArrayVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
+        class: Danilovl\PHPStanRules\NodeVisitor\AttributeArgumentVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
+        class: Danilovl\PHPStanRules\NodeVisitor\ConditionalExpressionVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
+        class: Danilovl\PHPStanRules\NodeVisitor\ArgumentArrayVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
+        class: Danilovl\PHPStanRules\NodeVisitor\ConstantArrayVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor

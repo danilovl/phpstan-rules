@@ -13,7 +13,7 @@ final class BlankLineBeforeIfFixture
         }
 
         $category = $this->find($id);
-        if ($name === '' || $category === null) { // error
+        if ($name === '' || $category === null) { // error in strict mode
             throw new RuntimeException('Required.');
         }
 

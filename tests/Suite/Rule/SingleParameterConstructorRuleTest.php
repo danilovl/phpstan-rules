@@ -19,6 +19,7 @@ final class SingleParameterConstructorRuleTest extends RuleTestCase
     {
         $files = [
             __DIR__ . '/../../Support/Fixture/SingleParameterOnOneLine.php',
+            __DIR__ . '/../../Support/Fixture/SingleServiceParameterOnOneLine.php',
             __DIR__ . '/../../Support/Fixture/SeveralParameters.php',
             __DIR__ . '/../../Support/Fixture/SingleParameterWithAttribute.php'
         ];

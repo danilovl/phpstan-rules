@@ -2,6 +2,10 @@
 
 namespace Danilovl\PHPStanRules\Rule;
 
+use Danilovl\PHPStanRules\NodeVisitor\{
+    AttributeArgumentVisitor,
+    ConditionalExpressionVisitor
+};
 use PhpParser\Node;
 use PhpParser\Node\Expr\{
     CallLike,
@@ -26,6 +30,11 @@ final class NoSprintfArgumentRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
+        $isInAttribute = $node->getAttribute(AttributeArgumentVisitor::ATTRIBUTE) === true;
+        if ($isInAttribute) {
+            return [];
+        }
+
         if ($node->isFirstClassCallable()) {
             return [];
         }
@@ -33,6 +42,11 @@ final class NoSprintfArgumentRule implements Rule
         $errors = [];
         foreach ($node->getArgs() as $arg) {
             $value = $arg->value;
+            $isConditional = $value->getAttribute(ConditionalExpressionVisitor::ATTRIBUTE) === true;
+            if ($isConditional) {
+                continue;
+            }
+
             if (!$value instanceof FuncCall || !$value->name instanceof Name) {
                 continue;
             }

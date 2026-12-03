@@ -2,7 +2,10 @@
 
 namespace Danilovl\PHPStanRules\Helper;
 
-use PhpParser\Node\Expr;
+use PhpParser\Node\{
+    Expr,
+    Identifier
+};
 use PhpParser\Node\Expr\{
     ArrayDimFetch,
     FuncCall,
@@ -39,6 +42,33 @@ final class CallChainHelper
             }
 
             return $count;
+        }
+    }
+
+    /**
+     * The chain calls this method without arguments: $queryBuilder->expr()->andX(...) has "expr".
+     */
+    public static function hasMethod(Expr $expr, string $method): bool
+    {
+        while (true) {
+            if ($expr instanceof MethodCall || $expr instanceof NullsafeMethodCall) {
+                $isMethod = $expr->name instanceof Identifier && $expr->name->toLowerString() === $method && $expr->getArgs() === [];
+                if ($isMethod) {
+                    return true;
+                }
+
+                $expr = $expr->var;
+
+                continue;
+            }
+
+            if ($expr instanceof PropertyFetch || $expr instanceof NullsafePropertyFetch || $expr instanceof ArrayDimFetch) {
+                $expr = $expr->var;
+
+                continue;
+            }
+
+            return false;
         }
     }
 }

@@ -11,6 +11,8 @@ use PHPStan\Testing\RuleTestCase;
  */
 final class TestMethodNameLengthRuleTest extends RuleTestCase
 {
+    private ?TestMethodNameLengthRule $rule = null;
+
     public function testReportsViolations(): void
     {
         $files = [
@@ -24,8 +26,15 @@ final class TestMethodNameLengthRuleTest extends RuleTestCase
         $this->analyse($files, $expectedErrors);
     }
 
+    public function testMaxLengthConfigured(): void
+    {
+        $this->rule = new TestMethodNameLengthRule(maxLength: 60);
+
+        $this->analyse([__DIR__ . '/../../Support/Fixture/TestMethodNameFixture.php'], []);
+    }
+
     protected function getRule(): Rule
     {
-        return new TestMethodNameLengthRule;
+        return $this->rule ?? new TestMethodNameLengthRule;
     }
 }

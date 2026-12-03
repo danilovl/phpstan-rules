@@ -20,6 +20,17 @@ final class ExtensionConfigTest extends PHPStanTestCase
         $this->assertNotContains(NoArrayShapeRule::class, $ruleClasses);
     }
 
+    public function testAllRulesOnByDefault(): void
+    {
+        $ruleClasses = $this->getRegisteredRuleClasses();
+        $packageRules = array_filter($ruleClasses, static fn (string $class): bool => str_starts_with($class, 'Danilovl\\PHPStanRules\\Rule\\'));
+        $rulePattern = __DIR__ . '/../../src/Rule/*Rule.php';
+        $ruleFiles = glob($rulePattern) ?: [];
+
+        // every rule except the two optional ones
+        $this->assertCount(count($ruleFiles) - 2, $packageRules);
+    }
+
     public static function getAdditionalConfigFiles(): array
     {
         return [__DIR__ . '/../../extension.neon'];
